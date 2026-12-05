@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Instituto Mãos Solidárias - Sistema de Gestão Social</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --sidebar-bg: #082346;
+      --sidebar-hover: #103566;
+      --sidebar-active: #1453a3;
+      --bg-main: #f4f7fb;
+      --bg-card: #ffffff;
+      --text-main: #10243e;
+      --text-muted: #5c6f87;
+      --border-color: #dce5f0;
+      --blue: #0b63ce;
+      --green: #0d8a47;
+      --purple: #4b2496;
+      --font-scale: 1;
+    }
+    body.dark-mode {
+      --bg-main: #0d1522;
+      --bg-card: #152236;
+      --text-main: #e8eef6;
+      --text-muted: #9eb0c7;
+      --border-color: #253854;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Roboto, Arial, sans-serif; }
+    body { background: var(--bg-main); color: var(--text-main); font-size: calc(15px * var(--font-scale)); min-height: 100vh; display: flex; }
+    .sidebar { width: 245px; background: var(--sidebar-bg); color: #fff; display: flex; flex-direction: column; justify-content: space-between; min-height: 100vh; flex-shrink: 0; transition: width 0.25s ease; }
+    .sidebar.collapsed { width: 76px; }
+    .sidebar.collapsed .brand-text, .sidebar.collapsed .nav-label { display: none; }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 20px 18px; }
+    .brand-icon { width: 42px; height: 42px; border-radius: 10px; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+    .brand-title { font-weight: 700; font-size: 14px; line-height: 1.25; }
+    .brand-sub { font-size: 11.5px; color: #b7c8df; margin-top: 2px; }
+    .nav-list { padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; }
+    .nav-item { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 10px; color: #d6e2f0; text-decoration: none; font-weight: 500; cursor: pointer; background: transparent; border: none; width: 100%; text-align: left; font-size: inherit; }
+    .nav-item i { width: 18px; text-align: center; font-size: 16px; }
+    .nav-item:hover { background: var(--sidebar-hover); color: #fff; }
+    .nav-item.active { background: var(--sidebar-active); color: #fff; font-weight: 600; }
+    .sidebar-bottom { padding: 16px 12px 20px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; gap: 6px; }
+    .main-wrapper { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar { height: 58px; background: var(--bg-card); border-bottom: 1px solid var(--border-color); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; }
+    .icon-btn { background: transparent; border: none; color: var(--text-main); cursor: pointer; font-size: 17px; padding: 6px 8px; border-radius: 8px; }
+    .topbar-right { display: flex; align-items: center; gap: 14px; }
+    .font-controls { display: flex; align-items: center; gap: 6px; }
+    .font-btn { background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-weight: 700; padding: 2px 4px; }
+    .user-avatar { width: 34px; height: 34px; border-radius: 50%; background: #10243e; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+    .content { padding: 24px 28px; flex: 1; display: flex; flex-direction: column; gap: 20px; }
+    .tela { display: none; flex-direction: column; gap: 20px; }
+    .tela.ativa { display: flex; }
+    .card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; padding: 24px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 20px; border-radius: 9px; font-weight: 600; font-size: 14px; border: 1.5px solid transparent; cursor: pointer; text-decoration: none; }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-purple { background: var(--purple); color: #fff; }
+    .btn-outline { background: var(--bg-card); color: var(--blue); border-color: var(--blue); }
+    .hero-banner { background: linear-gradient(90deg, #e8f1fb 0%, #dfeefc 100%); border: 1px solid #cfe1f5; border-radius: 14px; padding: 32px 36px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .hero-title { font-size: 32px; font-weight: 800; color: #0b2545; margin-bottom: 10px; }
+    .hero-desc { color: #3d526b; font-size: 15px; line-height: 1.5; max-width: 540px; }
+    .hero-right { display: flex; align-items: center; gap: 20px; flex-shrink: 0; }
+    .hero-heart { font-size: 64px; color: #0b57b7; }
+    .hero-motto { border-left: 2px solid #9ab8dc; padding-left: 18px; color: #0b4da2; font-weight: 700; font-size: 17px; line-height: 1.35; max-width: 210px; }
+    .cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .module-card { border-radius: 14px; padding: 30px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 18px; border: 1.5px solid transparent; }
+    .card-familias { background: #eef4fc; border-color: #d7e6f8; }
+    .card-doacoes { background: #eaf7f0; border-color: #16a34a; }
+    .card-distribuicoes { background: #f3effc; border-color: #dfd4f7; }
+    .circle-icon { width: 66px; height: 66px; border-radius: 50%; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 26px; margin: 0 auto 14px; }
+    .bg-blue { background: #0b63ce; } .bg-green { background: #0d8a47; } .bg-purple { background: #4b2496; }
+    .module-title { font-size: 19px; font-weight: 700; color: #0f243e; margin-bottom: 8px; }
+    .module-text { color: #4f637a; font-size: 14px; line-height: 1.45; }
+    .module-card .btn { width: 100%; }
+    .page-header-banner { background: #eaf2fc; border: 1px solid #d5e5f8; border-radius: 14px; padding: 20px 24px; display: flex; align-items: center; gap: 18px; }
+    .header-badge { width: 54px; height: 54px; border-radius: 12px; background: #0b63ce; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 24px; }
+    .field { display: flex; flex-direction: column; gap: 8px; }
+    .field label { font-weight: 700; font-size: 14px; }
+    .input-box { position: relative; display: flex; align-items: center; }
+    .input-box i { position: absolute; left: 14px; color: #64748b; }
+    .input-box input, .textarea-box textarea, select { width: 100%; padding: 12px 14px 12px 40px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 14.5px; background: var(--bg-card); color: var(--text-main); }
+    select { padding-left: 12px; }
+    .textarea-box { position: relative; }
+    .textarea-box i { position: absolute; left: 14px; top: 14px; color: #64748b; }
+    .textarea-box textarea { min-height: 92px; resize: vertical; }
+    .info-notice { margin-top: 22px; background: #eef5fc; border: 1px solid #d4e5f8; border-radius: 10px; padding: 13px 16px; display: flex; align-items: center; gap: 10px; color: #134686; font-size: 13.5px; }
+    .form-actions { margin-top: 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .alert-success { background: #eaf7f0; border: 1px solid #86efac; color: #15803d; border-radius: 12px; padding: 15px 20px; font-weight: 700; display: none; align-items: center; gap: 10px; }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 20px; flex-wrap: wrap; }
+    .search-input { flex: 1; min-width: 240px; position: relative; }
+    .search-input i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #64748b; }
+    .search-input input { width: 100%; padding: 10px 14px 10px 38px; border: 1.5px solid #cbd5e1; border-radius: 9px; background: var(--bg-card); color: var(--text-main); }
+    .toolbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .date-filter-input { padding: 9px 12px; border: 1.5px solid #cbd5e1; border-radius: 9px; background: var(--bg-card); color: var(--text-main); }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { font-size: 13.5px; font-weight: 700; padding: 12px 14px; border-bottom: 1.5px solid var(--border-color); }
+    td { padding: 14px; border-bottom: 1px solid var(--border-color); font-size: 14px; }
+    .badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 700; }
+    .nec-normal { background: #eef2f6; color: #334155; }
+    .nec-media { background: #fef3c7; color: #b45309; }
+    .nec-alta { background: #fee2e2; color: #dc2626; }
+    .st-disponivel { background: #dcfce7; color: #15803d; }
+    .st-distribuido { background: #dbeafe; color: #1d4ed8; }
+    .actions-cell { display: flex; align-items: center; gap: 8px; }
+    .action-btn { width: 34px; height: 32px; border-radius: 7px; border: 1px solid #cbd5e1; background: var(--bg-card); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; color: var(--text-main); }
+    .btn-del { background: #dc2626; border-color: #dc2626; color: #fff; }
+    .pagination-bar { margin-top: 18px; display: flex; align-items: center; justify-content: space-between; font-size: 13.5px; color: var(--text-muted); }
+    .footer-status { background: var(--bg-card); border-top: 1px solid var(--border-color); padding: 12px 28px; display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; color: var(--text-muted); }
+    .status-dot { display: inline-flex; align-items: center; gap: 7px; color: #0d8a47; font-weight: 600; }
+    .status-dot::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
+    @media (max-width: 900px) { .cards-grid, .form-grid, .form-actions { grid-template-columns: 1fr; } .hero-banner { flex-direction: column; align-items: flex-start; } }
+  </style>
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div>
+      <div class="brand">
+        <div class="brand-icon"><i class="fa-solid fa-handshake-angle"></i></div>
+        <div class="brand-text">
+          <div class="brand-title">Instituto Mãos Solidárias</div>
+          <div class="brand-sub">Sistema de Gestão Social</div>
+        </div>
+      </div>
+      <nav class="nav-list">
+        <button class="nav-item active" id="nav-inicio" onclick="irPara('inicio')"><i class="fa-solid fa-house"></i><span class="nav-label">Início</span></button>
+        <button class="nav-item" onclick="irPara('historico')"><i class="fa-solid fa-users"></i><span class="nav-label">Famílias</span></button>
+        <button class="nav-item" id="nav-doacoes" onclick="irPara('historico')"><i class="fa-solid fa-box-open"></i><span class="nav-label">Doações</span></button>
+        <button class="nav-item" onclick="irPara('historico')"><i class="fa-solid fa-truck"></i><span class="nav-label">Distribuições</span></button>
+        <button class="nav-item" onclick="irPara('historico')"><i class="fa-solid fa-chart-column"></i><span class="nav-label">Relatórios</span></button>
+      </nav>
+    </div>
+    <div class="sidebar-bottom">
+      <button class="nav-item" onclick="irPara('inicio')"><i class="fa-solid fa-gear"></i><span class="nav-label">Configurações</span></button>
+      <button class="nav-item" onclick="aumentarFonte()"><i class="fa-solid fa-universal-access"></i><span class="nav-label">Acessibilidade</span></button>
+    </div>
+  </aside>
+
+  <div class="main-wrapper">
+    <header class="topbar">
+      <button type="button" class="icon-btn" onclick="document.getElementById('sidebar').classList.toggle('collapsed')"><i class="fa-solid fa-bars"></i></button>
+      <div class="topbar-right">
+        <button type="button" class="icon-btn" onclick="document.body.classList.toggle('dark-mode')"><i class="fa-regular fa-sun"></i></button>
+        <div class="font-controls">
+          <button type="button" class="font-btn" style="font-size:11px" onclick="setFonte(0.95)">A</button>
+          <button type="button" class="font-btn" style="font-size:14px" onclick="setFonte(1)">A</button>
+          <button type="button" class="font-btn" style="font-size:17px" onclick="setFonte(1.1)">A</button>
+        </div>
+        <div class="user-avatar"><i class="fa-solid fa-user"></i></div>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- TELA 1: INÍCIO -->
+      <section id="tela-inicio" class="tela ativa">
+        <div class="hero-banner">
+          <div>
+            <h1 class="hero-title">Bem-vindo(a)!</h1>
+            <p class="hero-desc">Este é o sistema de gestão social do Instituto Mãos Solidárias. Aqui você pode cadastrar famílias, registrar doações e controlar as distribuições de forma simples e organizada.</p>
+          </div>
+          <div class="hero-right">
+            <i class="fa-solid fa-hand-holding-heart hero-heart"></i>
+            <div class="hero-motto">Juntos por uma comunidade mais justa e solidária.</div>
+          </div>
+        </div>
+        <div class="cards-grid">
+          <div class="module-card card-familias">
+            <div>
+              <div class="circle-icon bg-blue"><i class="fa-solid fa-users"></i></div>
+              <h2 class="module-title">Cadastro de Famílias</h2>
+              <p class="module-text">Registre e consulte as famílias atendidas pelo instituto.</p>
+            </div>
+            <button class="btn btn-primary" onclick="irPara('historico')"><i class="fa-solid fa-users"></i> Acessar</button>
+          </div>
+          <div class="module-card card-doacoes">
+            <div>
+              <div class="circle-icon bg-green"><i class="fa-solid fa-box"></i></div>
+              <h2 class="module-title">Registro de Doações</h2>
+              <p class="module-text">Cadastre as doações recebidas e mantenha o controle dos itens.</p>
+            </div>
+            <button class="btn btn-success" onclick="irPara('nova')"><i class="fa-solid fa-box"></i> Acessar</button>
+          </div>
+          <div class="module-card card-distribuicoes">
+            <div>
+              <div class="circle-icon bg-purple"><i class="fa-solid fa-truck"></i></div>
+              <h2 class="module-title">Controle de Distribuições</h2>
+              <p class="module-text">Registre as entregas e acompanhe o histórico de distribuições.</p>
+            </div>
+            <button class="btn btn-purple" onclick="irPara('historico')"><i class="fa-solid fa-truck"></i> Acessar</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TELA 2: REGISTRO DE DOAÇÕES -->
+      <section id="tela-nova" class="tela">
+        <div class="page-header-banner">
+          <div class="header-badge"><i class="fa-solid fa-box"></i></div>
+          <div>
+            <h1 style="font-size:24px;font-weight:800;color:#0c2340">Registro de Doações</h1>
+            <p style="color:#4f647d;font-size:14px">Preencha os dados da doação recebida pelo instituto.</p>
+          </div>
+        </div>
+        <div class="card">
+          <form onsubmit="salvarDoacao(event)">
+            <div class="form-grid">
+              <div class="field">
+                <label>Item da Doação <span style="color:#dc2626">*</span></label>
+                <div class="input-box"><i class="fa-solid fa-box"></i><input type="text" id="item" placeholder="Ex: Arroz" required /></div>
+              </div>
+              <div class="field">
+                <label>Quantidade <span style="color:#dc2626">*</span></label>
+                <div class="input-box"><i class="fa-solid fa-hashtag"></i><input type="number" id="quantidade" min="1" value="50" required /></div>
+              </div>
+              <div class="field">
+                <label>Data de Recebimento <span style="color:#dc2626">*</span></label>
+                <div class="input-box"><i class="fa-regular fa-calendar"></i><input type="date" id="data" required /></div>
+              </div>
+              <div class="field">
+                <label>Observações (opcional)</label>
+                <div class="textarea-box"><i class="fa-regular fa-comment"></i><textarea id="observacoes" placeholder="Informações adicionais..."></textarea></div>
+              </div>
+            </div>
+            <div class="field" style="margin-top:14px;max-width:240px">
+              <label>Necessidade</label>
+              <select id="necessidade">
+                <option value="Normal" selected>Normal</option>
+                <option value="Média">Média</option>
+                <option value="Alta">Alta</option>
+              </select>
+            </div>
+            <div class="info-notice"><i class="fa-solid fa-circle-info" style="color:#0b63ce"></i><span>Todos os campos marcados com <strong>*</strong> são obrigatórios.</span></div>
+            <div class="form-actions">
+              <button type="button" class="btn btn-outline" onclick="irPara('historico')"><i class="fa-solid fa-arrow-left"></i> Voltar</button>
+              <button type="submit" class="btn btn-success"><i class="fa-solid fa-floppy-disk"></i> Salvar Doação</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- TELA 3: HISTÓRICO DE DOAÇÕES -->
+      <section id="tela-historico" class="tela">
+        <div class="alert-success" id="alerta-sucesso"><i class="fa-regular fa-circle-check" style="font-size:19px"></i><span>Doação registrada com sucesso!</span></div>
+        <div class="page-header-banner">
+          <div class="header-badge"><i class="fa-solid fa-box"></i></div>
+          <div>
+            <h1 style="font-size:23px;font-weight:800;color:#0c2340">Histórico de Doações</h1>
+            <p style="font-size:13.5px;color:#4f647d">Consulte e gerencie as doações recebidas pelo instituto.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="toolbar">
+            <div class="search-input"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="filtro-busca" placeholder="Buscar doação..." oninput="renderTabela()" /></div>
+            <div class="toolbar-actions">
+              <input type="date" id="filtro-data" class="date-filter-input" onchange="renderTabela()" />
+              <button type="button" class="btn btn-outline" style="padding:9px 14px" onclick="limparFiltros()"><i class="fa-solid fa-sliders"></i> Limpar filtros</button>
+              <button type="button" class="btn btn-success" style="padding:9px 16px" onclick="irPara('nova')"><i class="fa-solid fa-plus"></i> Nova Doação</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto">
+            <table>
+              <thead>
+                <tr><th>Item da Doação</th><th>Quantidade</th><th>Data de Recebimento</th><th>Necessidade</th><th>Status / Estado</th><th>Ações</th></tr>
+              </thead>
+              <tbody id="tabela-corpo"></tbody>
+            </table>
+          </div>
+          <div class="pagination-bar"><div id="contador-itens"></div></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer-status">
+      <div><i class="fa-solid fa-shield-halved" style="color:#082346;margin-right:6px"></i>Sistema seguro e em conformidade com as boas práticas de proteção de dados.</div>
+      <div class="status-dot">Conectado</div>
+    </footer>
+  </div>
+
+  <script>
+    const DADOS_INICIAIS = [
+      { id: 1, item: "Arroz", quantidade: 50, data: "2026-12-05", necessidade: "Normal", status: "Disponível" },
+      { id: 2, item: "Feijão", quantidade: 30, data: "2026-12-04", necessidade: "Média", status: "Distribuído" },
+      { id: 3, item: "Óleo", quantidade: 20, data: "2026-12-04", necessidade: "Alta", status: "Distribuído" },
+      { id: 4, item: "Leite", quantidade: 100, data: "2026-12-03", necessidade: "Média", status: "Disponível" },
+      { id: 5, item: "Cobertores", quantidade: 15, data: "2026-12-03", necessidade: "Normal", status: "Disponível" }
+    ];
+    let doacoes = JSON.parse(localStorage.getItem("ong_doacoes")) || DADOS_INICIAIS;
+    let escalaFonte = 1;
+
+    function salvarLocal() { localStorage.setItem("ong_doacoes", JSON.stringify(doacoes)); }
+    function setFonte(v) { escalaFonte = v; document.documentElement.style.setProperty("--font-scale", v); }
+    function aumentarFonte() { setFonte(escalaFonte >= 1.15 ? 1 : +(escalaFonte + 0.05).toFixed(2)); }
+
+    function irPara(tela, comSucesso = false) {
+      document.querySelectorAll(".tela").forEach(t => t.classList.remove("ativa"));
+      document.getElementById("tela-" + tela).classList.add("ativa");
+      document.getElementById("nav-inicio").classList.toggle("active", tela === "inicio");
+      document.getElementById("nav-doacoes").classList.toggle("active", tela !== "inicio");
+      document.getElementById("alerta-sucesso").style.display = comSucesso ? "flex" : "none";
+      if (tela === "nova") document.getElementById("data").value = new Date().toISOString().split("T")[0];
+      if (tela === "historico") renderTabela();
+    }
+
+    function salvarDoacao(e) {
+      e.preventDefault();
+      doacoes.unshift({
+        id: Date.now(),
+        item: document.getElementById("item").value.trim(),
+        quantidade: Number(document.getElementById("quantidade").value),
+        data: document.getElementById("data").value,
+        necessidade: document.getElementById("necessidade").value,
+        status: "Disponível"
+      });
+      salvarLocal();
+      e.target.reset();
+      irPara("historico", true);
+    }
+
+    function alternarStatus(id) {
+      const d = doacoes.find(x => x.id === id);
+      if (d) { d.status = d.status === "Disponível" ? "Distribuído" : "Disponível"; salvarLocal(); renderTabela(); }
+    }
+
+    function excluirDoacao(id) {
+      if (confirm("Deseja excluir este registro?")) {
+        doacoes = doacoes.filter(x => x.id !== id);
+        salvarLocal();
+        renderTabela();
+      }
+    }
+
+    function limparFiltros() {
+      document.getElementById("filtro-busca").value = "";
+      document.getElementById("filtro-data").value = "";
+      renderTabela();
+    }
+
+    function formatarData(iso) {
+      if (!iso || !iso.includes("-")) return iso;
+      const [a, m, d] = iso.split("-");
+      return `${d}/${m}/${a}`;
+    }
+
+    function renderTabela() {
+      const busca = document.getElementById("filtro-busca").value.toLowerCase();
+      const dataF = document.getElementById("filtro-data").value;
+      const filtrados = doacoes.filter(d =>
+        (!busca || d.item.toLowerCase().includes(busca) || d.status.toLowerCase().includes(busca)) &&
+        (!dataF || d.data === dataF)
+      );
+      const tbody = document.getElementById("tabela-corpo");
+      tbody.innerHTML = filtrados.length ? filtrados.map(d => {
+        const necClass = d.necessidade === "Alta" ? "nec-alta" : d.necessidade === "Média" ? "nec-media" : "nec-normal";
+        const stHtml = d.status === "Disponível"
+          ? `<span class="badge st-disponivel"><i class="fa-regular fa-circle-check"></i> Disponível</span>`
+          : `<span class="badge st-distribuido"><i class="fa-solid fa-truck"></i> Distribuído</span>`;
+        return `<tr>
+          <td><strong><i class="fa-solid fa-box-open" style="color:#475569;margin-right:10px"></i>${d.item}</strong></td>
+          <td>${d.quantidade}</td>
+          <td>${formatarData(d.data)}</td>
+          <td><span class="badge ${necClass}">${d.necessidade}</span></td>
+          <td>${stHtml}</td>
+          <td><div class="actions-cell">
+            <button class="action-btn" title="Alternar status" onclick="alternarStatus(${d.id})"><i class="fa-solid fa-ellipsis"></i></button>
+            <button class="action-btn" title="Nova doação" onclick="irPara('nova')"><i class="fa-regular fa-pen-to-square"></i></button>
+            <button class="action-btn btn-del" title="Excluir" onclick="excluirDoacao(${d.id})"><i class="fa-regular fa-trash-can"></i></button>
+          </div></td>
+        </tr>`;
+      }).join("") : `<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted)">Nenhuma doação encontrada.</td></tr>`;
+      document.getElementById("contador-itens").textContent = `Exibindo ${filtrados.length} de ${doacoes.length} itens`;
+    }
+  </script>
+</body>
+</html>
