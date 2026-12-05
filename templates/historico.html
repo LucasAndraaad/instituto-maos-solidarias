@@ -1,0 +1,309 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  .alert-success {
+    background: #eaf7f0;
+    border: 1px solid #86efac;
+    color: #15803d;
+    border-radius: 12px;
+    padding: 15px 20px;
+    font-weight: 700;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .history-header {
+    background: #eaf2fc;
+    border: 1px solid #d5e5f8;
+    border-radius: 14px;
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .search-input {
+    flex: 1;
+    min-width: 240px;
+    position: relative;
+  }
+
+  .search-input i {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #64748b;
+  }
+
+  .search-input input {
+    width: 100%;
+    padding: 10px 14px 10px 38px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 9px;
+    font-size: 14px;
+    background: var(--bg-card);
+    color: var(--text-main);
+  }
+
+  .toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .date-filter-input {
+    padding: 9px 12px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 9px;
+    font-size: 13.5px;
+    background: var(--bg-card);
+    color: var(--text-main);
+  }
+
+  .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  th {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text-main);
+    padding: 12px 14px;
+    border-bottom: 1.5px solid var(--border-color);
+  }
+
+  td {
+    padding: 14px;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 14px;
+    vertical-align: middle;
+  }
+
+  .item-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 600;
+  }
+
+  .item-cell i {
+    color: #475569;
+    font-size: 16px;
+    width: 20px;
+    text-align: center;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  .nec-normal { background: #eef2f6; color: #334155; }
+  .nec-media { background: #fef3c7; color: #b45309; }
+  .nec-alta { background: #fee2e2; color: #dc2626; }
+
+  .st-disponivel { background: #dcfce7; color: #15803d; }
+  .st-distribuido { background: #dbeafe; color: #1d4ed8; }
+
+  .actions-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .action-btn {
+    width: 34px;
+    height: 32px;
+    border-radius: 7px;
+    border: 1px solid #cbd5e1;
+    background: var(--bg-card);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+  }
+
+  .btn-del {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #fff;
+  }
+
+  .pagination-bar {
+    margin-top: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13.5px;
+    color: var(--text-muted);
+  }
+
+  .page-btns {
+    display: flex;
+    gap: 8px;
+  }
+
+  .page-link {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: var(--bg-card);
+    color: var(--text-main);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    font-weight: 700;
+  }
+</style>
+
+{% if sucesso %}
+<div class="alert-success">
+  <i class="fa-regular fa-circle-check" style="font-size: 19px;"></i>
+  <span>Doação registrada com sucesso!</span>
+</div>
+{% endif %}
+
+<div class="history-header">
+  <div style="width: 50px; height: 50px; border-radius: 12px; background: #0b63ce; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 22px;">
+    <i class="fa-solid fa-box"></i>
+  </div>
+  <div>
+    <h1 style="font-size: 23px; font-weight: 800; color: #0c2340;">Histórico de Doações</h1>
+    <p style="font-size: 13.5px; color: #4f647d;">Consulte e gerencie as doações recebidas pelo instituto.</p>
+  </div>
+</div>
+
+<div class="card">
+  <form method="GET" action="{{ url_for('historico') }}" class="toolbar">
+    <div class="search-input">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" name="busca" value="{{ busca }}" placeholder="Buscar doação..." />
+    </div>
+
+    <div class="toolbar-actions">
+      <input type="date" name="data" value="{{ data_filtro }}" class="date-filter-input" title="Filtrar por data" />
+      <button type="submit" class="btn btn-outline" style="padding: 9px 14px;">
+        <i class="fa-solid fa-sliders"></i> Filtrar por data
+      </button>
+      {% if busca or data_filtro %}
+      <a href="{{ url_for('historico') }}" class="btn btn-outline" style="padding: 9px 12px; border-color: #94a3b8; color: #475569;">
+        Limpar
+      </a>
+      {% endif %}
+      <a href="{{ url_for('nova_doacao') }}" class="btn btn-success" style="padding: 9px 16px;">
+        <i class="fa-solid fa-plus"></i> Nova Doação
+      </a>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Item da Doação</th>
+          <th>Quantidade</th>
+          <th>Data de Recebimento</th>
+          <th>Necessidade</th>
+          <th>Status / Estado</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in doacoes %}
+        <tr>
+          <td>
+            <div class="item-cell">
+              <i class="fa-solid fa-box-open"></i>
+              <span>{{ d.item }}</span>
+            </div>
+          </td>
+          <td>{{ d.quantidade }}</td>
+          <td>{{ d.data | data_br }}</td>
+          <td>
+            {% if d.necessidade == "Alta" %}
+              <span class="badge nec-alta">Alta</span>
+            {% elif d.necessidade == "Média" %}
+              <span class="badge nec-media">Média</span>
+            {% else %}
+              <span class="badge nec-normal">Normal</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if d.status == "Disponível" %}
+              <span class="badge st-disponivel">
+                <i class="fa-regular fa-circle-check"></i> Disponível
+              </span>
+            {% else %}
+              <span class="badge st-distribuido">
+                <i class="fa-solid fa-truck"></i> Distribuído
+              </span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="actions-cell">
+              <form method="POST" action="{{ url_for('alternar_status', doacao_id=d.id) }}">
+                <button type="submit" class="action-btn" title="Alternar status">
+                  <i class="fa-solid fa-ellipsis"></i>
+                </button>
+              </form>
+              <a href="{{ url_for('nova_doacao') }}" class="action-btn" title="Nova doação">
+                <i class="fa-regular fa-pen-to-square"></i>
+              </a>
+              <form method="POST" action="{{ url_for('excluir_doacao', doacao_id=d.id) }}" onsubmit="return confirm('Deseja excluir este registro?');">
+                <button type="submit" class="action-btn btn-del" title="Excluir">
+                  <i class="fa-regular fa-trash-can"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" style="text-align: center; padding: 28px; color: var(--text-muted);">
+            Nenhuma doação encontrada.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pagination-bar">
+    <div>Exibindo {{ exibindo_inicio }}-{{ exibindo_fim }} de {{ total_itens }} itens</div>
+    <div class="page-btns">
+      {% set prev_page = pagina - 1 if pagina > 1 else 1 %}
+      {% set next_page = pagina + 1 if pagina < total_paginas else total_paginas %}
+      <a href="{{ url_for('historico', pagina=prev_page, busca=busca, data=data_filtro) }}" class="page-link">&lt;</a>
+      <a href="{{ url_for('historico', pagina=next_page, busca=busca, data=data_filtro) }}" class="page-link">&gt;</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

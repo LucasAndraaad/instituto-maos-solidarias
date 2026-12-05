@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "item": "Arroz",
+    "quantidade": 50,
+    "data": "2026-12-05",
+    "necessidade": "Normal",
+    "status": "Disponível",
+    "observacoes": "Pacotes de 5kg"
+  },
+  {
+    "id": 2,
+    "item": "Feijão",
+    "quantidade": 30,
+    "data": "2026-12-04",
+    "necessidade": "Média",
+    "status": "Distribuído",
+    "observacoes": ""
+  },
+  {
+    "id": 3,
+    "item": "Óleo",
+    "quantidade": 20,
+    "data": "2026-12-04",
+    "necessidade": "Alta",
+    "status": "Distribuído",
+    "observacoes": "Caixa com 20 unidades"
+  },
+  {
+    "id": 4,
+    "item": "Leite",
+    "quantidade": 100,
+    "data": "2026-12-03",
+    "necessidade": "Média",
+    "status": "Disponível",
+    "observacoes": "Leite integral UHT"
+  },
+  {
+    "id": 5,
+    "item": "Cobertores",
+    "quantidade": 15,
+    "data": "2026-12-03",
+    "necessidade": "Normal",
+    "status": "Disponível",
+    "observacoes": ""
+  }
+]

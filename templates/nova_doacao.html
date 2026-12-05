@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  .page-header-banner {
+    background: #eaf2fc;
+    border: 1px solid #d5e5f8;
+    border-radius: 14px;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .header-badge {
+    width: 54px;
+    height: 54px;
+    border-radius: 12px;
+    background: #0b63ce;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+
+  .header-title {
+    font-size: 24px;
+    font-weight: 800;
+    color: #0c2340;
+  }
+
+  .header-sub {
+    color: #4f647d;
+    font-size: 14px;
+    margin-top: 2px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 24px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .field label {
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--text-main);
+  }
+
+  .req {
+    color: #dc2626;
+  }
+
+  .input-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .input-box i {
+    position: absolute;
+    left: 14px;
+    color: #64748b;
+    pointer-events: none;
+  }
+
+  .input-box input,
+  .input-box select {
+    width: 100%;
+    padding: 12px 14px 12px 40px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 14.5px;
+    background: var(--bg-card);
+    color: var(--text-main);
+  }
+
+  .textarea-box {
+    position: relative;
+  }
+
+  .textarea-box i {
+    position: absolute;
+    left: 14px;
+    top: 14px;
+    color: #64748b;
+  }
+
+  .textarea-box textarea {
+    width: 100%;
+    min-height: 92px;
+    padding: 12px 14px 12px 40px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 14.5px;
+    resize: vertical;
+    background: var(--bg-card);
+    color: var(--text-main);
+  }
+
+  .info-notice {
+    margin-top: 22px;
+    background: #eef5fc;
+    border: 1px solid #d4e5f8;
+    border-radius: 10px;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #134686;
+    font-size: 13.5px;
+    font-weight: 500;
+  }
+
+  .form-actions {
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+
+  .form-actions .btn {
+    padding: 13px 20px;
+    font-size: 15px;
+  }
+
+  @media (max-width: 760px) {
+    .form-grid,
+    .form-actions {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="page-header-banner">
+  <div class="header-badge">
+    <i class="fa-solid fa-box"></i>
+  </div>
+  <div>
+    <h1 class="header-title">Registro de Doações</h1>
+    <p class="header-sub">Preencha os dados da doação recebida pelo instituto.</p>
+  </div>
+</div>
+
+<div class="card">
+  <form method="POST" action="{{ url_for('nova_doacao') }}">
+    <div class="form-grid">
+      <div class="field">
+        <label for="item">Item da Doação <span class="req">*</span></label>
+        <div class="input-box">
+          <i class="fa-solid fa-box"></i>
+          <input type="text" id="item" name="item" placeholder="Ex: Arroz, Leite, Cobertores" required />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="quantidade">Quantidade <span class="req">*</span></label>
+        <div class="input-box">
+          <i class="fa-solid fa-hashtag"></i>
+          <input type="number" id="quantidade" name="quantidade" min="1" value="50" required />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="data">Data de Recebimento <span class="req">*</span></label>
+        <div class="input-box">
+          <i class="fa-regular fa-calendar"></i>
+          <input type="date" id="data" name="data" value="{{ hoje }}" required />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="observacoes">Observações (opcional)</label>
+        <div class="textarea-box">
+          <i class="fa-regular fa-comment"></i>
+          <textarea id="observacoes" name="observacoes" placeholder="Informações adicionais..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: 14px; max-width: 240px;" class="field">
+      <label for="necessidade">Necessidade</label>
+      <select id="necessidade" name="necessidade" style="padding: 9px 12px; border-radius: 8px; border: 1.5px solid #cbd5e1;">
+        <option value="Normal" selected>Normal</option>
+        <option value="Média">Média</option>
+        <option value="Alta">Alta</option>
+      </select>
+    </div>
+
+    <div class="info-notice">
+      <i class="fa-solid fa-circle-info" style="color: #0b63ce; font-size: 16px;"></i>
+      <span>Todos os campos marcados com <strong>*</strong> são obrigatórios.</span>
+    </div>
+
+    <div class="form-actions">
+      <a href="{{ url_for('historico') }}" class="btn btn-outline">
+        <i class="fa-solid fa-arrow-left"></i> Voltar
+      </a>
+      <button type="submit" class="btn btn-success">
+        <i class="fa-solid fa-floppy-disk"></i> Salvar Doação
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}
